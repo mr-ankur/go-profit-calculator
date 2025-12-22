@@ -6,9 +6,9 @@ import (
 	"os"
 )
 
-func writeResultsToFile(ebt, profit, ratio float64) {
-	balanceText := fmt.Sprint(ebt, profit, ratio)
-	os.WriteFile("results.txt", []byte(balanceText), 0644)
+func storeResults(ebt, profit, ratio float64) {
+	results := fmt.Sprintf("EBT: %.1f\nProfit: %0.1f\nRatio: %0.1f\n", ebt, profit, ratio)
+	os.WriteFile("results.txt", []byte(results), 0644)
 }
 
 func main() {
@@ -16,6 +16,7 @@ func main() {
 	if err != nil {
 		fmt.Println(err)
 		return
+		// panic(error)
 	}
 	expenses, err := getUserInput("Expenses: ")
 	if err != nil {
@@ -29,7 +30,7 @@ func main() {
 	}
 
 	ebt, profit, ratio := calculateFinancials(revenue, expenses, taxRate)
-	writeResultsToFile(ebt, profit, ratio)
+	storeResults(ebt, profit, ratio)
 
 	fmt.Printf("%.1f\n", ebt)
 	fmt.Printf("%.2f\n", profit)
@@ -48,7 +49,7 @@ func getUserInput(infoText string) (float64, error) {
 	fmt.Print(infoText)
 	fmt.Scan(&userInput)
 
-	if userInput < 0 || userInput == 0 {
+	if userInput <= 0 {
 		return userInput, errors.New("input value cannot be less or equal to zero")
 	}
 
