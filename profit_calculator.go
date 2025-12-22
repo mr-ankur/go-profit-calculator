@@ -1,13 +1,35 @@
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"os"
+)
+
+func writeResultsToFile(ebt, profit, ratio float64) {
+	balanceText := fmt.Sprint(ebt, profit, ratio)
+	os.WriteFile("results.txt", []byte(balanceText), 0644)
+}
 
 func main() {
-	revenue := getUserInput("Revenue: ")
-	expenses := getUserInput("Expenses: ")
-	taxRate := getUserInput("Tax Rate: ")
+	revenue, err := getUserInput("Revenue: ")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	expenses, err := getUserInput("Expenses: ")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	taxRate, err := getUserInput("Tax Rate: ")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 
 	ebt, profit, ratio := calculateFinancials(revenue, expenses, taxRate)
+	writeResultsToFile(ebt, profit, ratio)
 
 	fmt.Printf("%.1f\n", ebt)
 	fmt.Printf("%.2f\n", profit)
@@ -21,11 +43,16 @@ func calculateFinancials(revenue, expenses, taxRate float64) (float64, float64, 
 	return ebt, profit, ratio
 }
 
-func getUserInput(infoText string) float64 {
+func getUserInput(infoText string) (float64, error) {
 	var userInput float64
 	fmt.Print(infoText)
 	fmt.Scan(&userInput)
-	return userInput
+
+	if userInput < 0 || userInput == 0 {
+		return userInput, errors.New("input value cannot be less or equal to zero")
+	}
+
+	return userInput, nil
 }
 
 func calculateEBT(revenue, expenses float64) float64 {
